@@ -1,0 +1,55 @@
+mq explorer in IBM MQ:
+---------------------
+
+for downloading the IBM MQ EXPLORER we can download that from IBM MQ fix central 
+
+https://www.ibm.com/docs/en/ibm-mq/9.2.x?topic=windows-installing-stand-alone-mq-explorer 
+
+check this link and download what version we need.
+
+after downloading that 
+ we need to go that file and setting it up
+in that we can see that left side 
+
+add a queue manager before doing that we need to setup all the svr conn and giving permissions by using this commands.
+
+already we have done a dqm concept for making this connection we are adding a new channel in that
+
+DEFINE CHHANEL(CHL) CHLTYPR(SVRCONN) MCAUSER('mqm') SSLCAUTH(OPTIONAL)
+
+IF WE DEFINE LISTENER PREVISOLY OKAY BUT THERE IS NO LISTENER WE NEED TO CONFIGURE THAT.
+
+FOR SETTING PERMISSIONS WE NEED TO TRY THIS
+
+---if your system user are not in mqm group---
+useradd -m Jaswanth
+
+usermod -aG mqm Jaswanth
+
+su - mqm
+
+setmqaut -m qmgr_name -t qmgr -p Jaswanth +all +connect
+
+setmqaut -m qmgr_name -n '**' -t queue -p Jaswanth +all +crt +dsp
+
+setmqaut -m qmgr_name -n '**' -t channel -p Jaswanth +all +crt +dsp
+
+setmqaut -m qmgr_name -n '**' -t listener -p Jaswanth +all +crt +dsp
+ 
+endmqm 
+strmqm
+
+if incase it was not connected 
+
+
+runmqsc QMGR
+
+ALTER QLOCAL CONNAUTH (' ')
+ALTER QMGR CHLAUTH(DISABLED)
+REFRESH SECURITY TYPE(CONNAUTH)
+END.
+
+after we can add that qmgr in MQexplore with ip port .
+
+never use the same port qmgr...
+

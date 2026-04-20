@@ -1,0 +1,126 @@
+installation MQIPT IN LINUX SERVER
+---------------------------------------
+
+first we need to download the IBM MQIPT fix pack in fix central
+
+https://www.ibm.com/support/fixcentral 
+ refer this to download the fix pack of IBM MQIPT.
+----------------------------------------------------
+
+after download to our local machine copy that and paste on Linux server using WinSCP tool----
+-----------------------------------------------------
+
+
+[root@localhost ~]# ll
+total 2129140
+-rw-r--r--  1 root root 136665543 Jan  7 11:46  9.2.0.40-IBM-MQIPT-LinuxX64.tgz
+
+-------------------------------------------------------------
+enter this command to unzip the file in particular folder
+
+mkdir -p /opt/mqipt/installations
+
+cd /opt/mqipt/installations
+
+su -
+
+tar -xzvf 9.2.0.40-IBM-MQIPT-LinuxX64.tar.gz -C /opt/mqipt/installtions1
+
+after extract that just cross check that
+
+[root@localhost ~]# ls -l /opt/mqipt/installtions1
+total 0
+dr-xr-xr-x 8 bin bin 84 Nov 20 20:42 mqipt
+
+we need to give permissions
+
+chmod -R a-w /opt/mqipt/installtions1/mqipt
+
+we need to set path for that
+MQIPT_PATH=/opt/mqipt/installation1/mqipt
+export MQIPT_PATH
+
+---------------------------------------------------------
+
+after check the procedure for checking it
+
+ runmqsc  MQIPT.QM1
+
+define qlocal(MQIPT.LOCAL.QUEUE)
+
+def channel(MQIPT.CONN.CHANNEL) chltype(svrconn) trptype(tcp) MCAUSER('mqm')
+
+def lstr(MQIPT.QM1.LSTR) TRPTYPE(TCP) PORT(1414)
+
+START LSTR(MQIPT.QM1.LSTR)
+
+DISPLAY QMGR CHLAUTH
+     6 : DISPLAY QMGR CHLAUTH
+AMQ8408I: Display Queue Manager details.
+   QMNAME(MQIPT.QM1)                       CHLAUTH(ENABLED)
+
+SET CHLAUTH(MQIPT.CONN.CHANNEL) TYPE(BLOCKUSER) USERLIST('nobody')
+
+
+DISPLAY QMGR CONNAUTH
+     8 : DISPLAY QMGR CONNAUTH
+AMQ8408I: Display Queue Manager details.
+   QMNAME(MQIPT.QM1)
+   CONNAUTH(SYSTEM.DEFAULT.AUTHINFO.IDPWOS)
+ALTER QMGR CONNAUTH(' ')
+     9 : ALTER QMGR CONNAUTH(' ')
+AMQ8005I: IBM MQ queue manager changed.
+REFRESH SECURITY TYPE(CONNAUTH)
+    10 : REFRESH SECURITY TYPE(CONNAUTH)
+AMQ8560I: IBM MQ security cache refreshed.
+END
+    11 : END
+
+
+
+ export MQSAMP_USER_ID=mqm
+
+./amqsputc MQIPT.LOCAL.QUEUE MQIPT.QM1
+Sample AMQSPUT0 start
+Enter password: ***********
+target queue is MQIPT.LOCAL.QUEUE
+H
+H
+H
+H
+
+Sample AMQSPUT0 end
+
+./amqsgetc MQIPT.LOCAL.QUEUE MQIPT.QM1
+Sample AMQSGET0 start
+Enter password: ***********
+message <H>
+message <H>
+message <H>
+message <H>
+^Z
+
+
+ su -
+Password:
+ mkdir -p /opt/mqipt/home
+ cp /opt/mqipt/installtions1/mqipt/samples/mqiptSample.conf \
+/opt/mqipt/home/mqipt.conf
+
+create errors and logs directories:
+
+ mkdir -p /opt/mqipt/home/errors
+ mkdir -p /opt/mqipt/home/log chmod 755 /opt/mqipt/home/errors    /opt/mqipt/home/logs
+
+ vi /opt/mqipt/home/mqipt.conf
+[global]
+ClientAccess=true
+
+
+
+
+
+
+
+
+

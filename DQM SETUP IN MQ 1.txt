@@ -1,0 +1,68 @@
+DQM SETUP IN MQ
+
+C:\Windows\System32>dspmq
+QMNAME(QM1)                                               STATUS(Running)
+QMNAME(QM2)                                               STATUS(Running)
+
+__________________________________________________________________________________________
+RECEVER SIDE
+
+runmqsc QM2
+
+DEFINE QLOCAL(RECEVQ)
+    
+DEFINE CHANNEL(QM1.TO.QM2) CHLTYPE(RCVR)
+    
+DEF LSTR(LSTR2) TRPTYPE(TCP) PORT(1414)
+     
+START LSTR(LSTR2)
+     
+DISPLAY LSSTATUS(*)
+
+END
+     
+------------------------------------------------------------------------------
+SENDER SIDE 	 
+
+runmqsc QM1
+
+
+DEF QLOCAL(QM2) USAGE(XMITQ)
+     
+DEF QREMOTE(SENDQ) RNAME(RECEVQ) RQMNAME(QM2) XMITQ(QM2)
+
+DEF CHANNEL(QM1.TO.QM2) CHLTYPE(SDR) XMITQ(QM2) CONNAME('LOCALHOST(1414)')
+     
+START CHANNEL(QM1.TO.QM2)
+
+DIS CHS(*)
+
+END
+  
+	 
+	 
+
+__________________________________________________________________________________________
+TESTING
+C:\Windows\System32>amqsput SENDQ QM1
+Sample AMQSPUT0 start
+target queue is SENDQ
+q
+q
+q
+q1
+1
+1
+1
+1
+
+amqsget RECEVQ QM2
+Sample AMQSGET0 start
+message <q>
+message <q>
+message <q>
+message <q1>
+message <1>
+message <1>
+message <1>
+message <1>

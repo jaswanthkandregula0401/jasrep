@@ -1,0 +1,145 @@
+SSL ONE WAY authentication for server-client:
+------------------------------------------------------
+
+runmqsc QM1
+
+define qlocal(RECEVQ)
+     
+define lstr(qm1.lstr) trptype(tcp)
+     
+start lstr(qm1.lstr)
+    dis lsstatus(*)
+     4 : dis lsstatus(*)
+
+end
+     5 : end
+----------------------------------------------------
+ runmqsc QM1
+
+
+def channel(QM1.SVRCONN) CHLTYPE(SVRCONN)
+     
+END
+     2 : END
+-------------------------------------------------------
+ cd /var/mqm/qmgrs/QM1/ssl
+
+ runmqckm -keydb -create -db QM1.kdb -pw 1234 -type cms -stash
+ ll
+total 12
+-rw------- 1 mqm mqm  88 Jan  9 15:38 QM1.kdb
+-rw------- 1 mqm mqm  88 Jan  9 15:38 QM1.rdb
+-rw------- 1 mqm mqm 193 Jan  9 15:38 QM1.sth
+
+
+ runmqckm -certreq -create -db QM1.kdb -pw 1234 -label ibmqwebspheremqQM1 -dn "CN=QM1" -size 2048 -file QM1.csr
+
+
+ more QM1.csr
+----------------while creating a certificate which in form form of text x=copy that and paste in https://getacert.com/cert/getacert_csr.pl----------
+
+download the two certficates which in the form of .cer-----
+
+it was download in local machine paste it in Linux ssl where you created certificates-----------------------
+
+ runmqckm -cert -add -db QM1.kdb -pw 1234 -file getacert\ \(1\).cer  -label QM1ROOT -format ascii
+
+ runmqckm -cert -receive -db QM1.kdb -pw 1234 -file QM1-2026-01-09-101515.cer -format ascii
+
+ runmqakm -cert -validate -db QM1.kdb -stashed
+QM1ROOT : OK
+ibmqwebspheremqQM1 : OK
+-------------------------------------------------------------------------
+ runmqckm -cert -details -db QM1.kdb -pw 1234 -label ibmqwebspheremqQM1
+
+
+
+[mqm@localhost ssl]$ ll
+total 32
+-rw-r--r-- 1 root mqm  1440 Jan  9 15:45 'getacert (1).cer'
+-rw-r--r-- 1 root mqm  1168 Jan  9 15:50  QM1-2026-01-09-101515.cer
+-rw------- 1 mqm  mqm   900 Jan  9 15:44  QM1.csr
+-rw------- 1 mqm  mqm 10088 Jan  9 15:52  QM1.kdb
+-rw------- 1 mqm  mqm    88 Jan  9 15:52  QM1.rdb
+-rw------- 1 mqm  mqm   193 Jan  9 15:38  QM1.sth
+
+
+change the onwner to mqm:mqm 
+
+su -
+
+[mqm@localhost ssl]$ su -
+Password:
+ cd /var/mqm/qmgrs/QM1/
+ chown -R mqm:mqm ssl
+
+ runmqsc QM1
+
+    
+ALTER QMGR SSLKEYR ('/var/mqm/qmgrs/QM1/ssl/QM1')
+     
+ALTER channel(QM1.SVRCONN) CHLTYPE(SVRCONN) SSLCIPH('TLS_RSA_WITH_AES_256_CBC_SHA256')
+    
+REFRESH SECURITY TYPE(SSL)
+     END
+     6 : END
+-----------------------------------------------------------------
+
+now in winodws:
+
+runmqsc -n
+
+define channel(QM1.SVRCONN) chltype(CLNTCONN) conname('192.168.16.241(1414)') SLLCIPH('TLS_RSA_WITH_AES_256_CBC_SHA256')
+--------------------------------------------------------------------
+LINUX:
+
+ runmqsc QM1
+
+
+ALTER CHANNEL(QM1.SVRCONN) CHLTYPE(SVRCONN) SSLCAUTH(OPTIONAL)
+     
+REFRESH SECURITY TYPE(SSL)
+     
+END
+     3 : END
+--------------------------------------------------
+
+
+ runmqsc QM1
+
+
+dis qmgr
+
+ALTER QMGR CERTLABL('ibmqwebspheremqQM1')
+    
+end
+     3 : end
+endmqm QM1
+strmqm QM1
+--------------------------------------------------------------
+
+we need to set permissions for authaticate channels, queues, listener..
+
+ setmqaut -m QM1 -t qmgr -p dell +connect
+
+ setmqaut -m QM1 -n '**' -t q -p dell +all
+
+ setmqaut -m QM1 -n '**' -t channel -p dell +all
+
+ setmqaut -m QM1 -n '**' -t listener -p dell +all
+
+
+---------------------------------------------------------------
+IN windows enter the command 
+
+amqsputc RECEVQ QM1
+
+it will put the message 
+
+it's working Priya!!!....
+
+
+
+
+
+

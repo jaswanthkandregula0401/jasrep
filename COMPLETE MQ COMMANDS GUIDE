@@ -1,0 +1,363 @@
+Queue Manager Commands
+Display MQ Version
+dspmqver
+
+Display All Queue Managers
+dspmq
+
+Display Specific Queue Manager
+dspmq -m QMgrName
+Create Queue Manager
+crtmqm QM1
+
+Create Queue Manager with Dead Letter Queue
+crtmqm -q -d MY.DEFAULT.XMIT.QUEUE -u DEAD.LETTER.QUEUE QM1
+
+Start Queue Manager
+strmqm QMgrName
+
+Stop Queue Manager (Controlled)
+endmqm QMgrName
+
+Stop Queue Manager (Wait for Applications)
+endmqm -w QMgrName
+
+Stop Queue Manager (Immediate)
+endmqm -i QMgrName
+
+Stop Queue Manager (Preemptive — Use with Caution)
+endmqm -p QMgrName
+
+Delete Queue Manager
+dltmqm QMgrName
+
+Enable Auto-start on System Boot
+amqmdain install service -n QMgrName
+
+amqmdain auto QMgrName
+Disable Auto-start
+amqmdain manual QMgrName
+
+RUNMQSC Commands
+----------------
+Enter RUNMQSC Mode
+runmqsc QMgrName
+Run MQSC Commands from File
+runmqsc QMgrName < commands.mqsc
+Exit RUNMQSC Mode
+END
+
+Command Server Management
+------------------------
+Display Command Server Status
+dspmqcsv QMgrName
+Start Command Server
+strmqcsv QMgrName
+
+Stop Command Server
+endmqcsv QMgrName
+
+Queue Commands (RUNMQSC)
+Create Local Queue
+DEFINE QLOCAL('QL1')
+
+Create Local Queue with Attributes
+DEFINE QLOCAL('QL1') MAXDEPTH(5000) DEFPSIST(YES)
+
+Create Alias Queue
+DEFINE QALIAS('ALIAS.Q1') TARGET('QL1')
+
+Create Remote Queue Definition
+DEFINE QREMOTE('QMGR1.RQ') RNAME('QMGR2.LQ') RQMNAME('QMGR2') XMITQ('QMGR2')
+
+Create Transmission Queue
+DEFINE QLOCAL('QMGR2') USAGE(XMITQ)
+
+Display Queue Attributes
+DISPLAY QLOCAL('QL1')
+
+Display All Queue Attributes
+DISPLAY QLOCAL('QL1') ALL
+
+Display All Queues
+DISPLAY QLOCAL(*)
+
+Display Queue Status
+DISPLAY QSTATUS('QL1') TYPE(QUEUE) ALL
+
+Display Current Queue Depth
+DISPLAY QLOCAL('QL1') CURDEPTH
+
+Alter Queue — Enable PUT
+ALTER QLOCAL('QL1') PUT(ENABLED)
+
+Alter Queue — Disable PUT
+ALTER QLOCAL('QL1') PUT(DISABLED)
+
+Alter Queue — Enable GET
+ALTER QLOCAL('QL1') GET(ENABLED)
+
+Alter Queue — Disable GET
+ALTER QLOCAL('QL1') GET(DISABLED)
+
+Alter Queue — Multiple Attributes
+ALTER QLOCAL('QL1') PUT(ENABLED) GET(DISABLED) MAXDEPTH(10000)
+
+Clear Queue (Remove All Messages)
+CLEAR QLOCAL('QL1')
+
+Delete Queue
+DELETE QLOCAL('QL1')
+
+Channel Commands (RUNMQSC)
+-------------------------
+Define Sender Channel
+DEFINE CHANNEL('CH.QMGR1.QMGR2') CHLTYPE(SDR) CONNAME('hostname(1414)') XMITQ('QMGR2') TRPTYPE(TCP)
+
+Define Receiver Channel
+DEFINE CHANNEL('CH.QMGR1.QMGR2') CHLTYPE(RCVR) TRPTYPE(TCP)
+
+Define Server-Connection Channel
+DEFINE CHANNEL('SYSTEM.DEF.SVRCONN') CHLTYPE(SVRCONN)
+
+Display Channel
+DISPLAY CHANNEL('CH.QMGR1.QMGR2')
+
+Display All Channels
+DISPLAY CHANNEL(*)
+
+Display Channel Status
+DISPLAY CHSTATUS('CH.QMGR1.QMGR2')
+
+Display All Channel Status
+DISPLAY CHSTATUS(*) ALL
+
+Start Channel
+START CHANNEL('CH.QMGR1.QMGR2')
+
+Stop Channel
+STOP CHANNEL('CH.QMGR1.QMGR2')
+
+Stop Channel (Inactive)
+STOP CHANNEL('CH.QMGR1.QMGR2') STATUS(INACTIVE)
+
+Ping Channel
+PING CHANNEL('CH.QMGR1.QMGR2')
+
+Reset Channel Sequence Number
+RESET CHANNEL('CH.QMGR1.QMGR2') SEQNUM(1)
+
+Resolve Channel
+RESOLVE CHANNEL('CH.QMGR1.QMGR2') ACTION(COMMIT)
+RESOLVE CHANNEL('CH.QMGR1.QMGR2') ACTION(BACKOUT)
+
+Delete Channel
+DELETE CHANNEL('CH.QMGR1.QMGR2')
+
+Listener Commands (RUNMQSC)
+------------------------------------
+Define Listener
+DEFINE LISTENER('QMGR1.LSTR') TRPTYPE(TCP) PORT(1414)
+
+Display Listener
+DISPLAY LISTENER('QMGR1.LSTR')
+
+Display Listener Status
+DISPLAY LSSTATUS('QMGR1.LSTR')
+
+Display All Listener Status
+DISPLAY LSSTATUS(*) ALL
+
+Start Listener
+START LISTENER('QMGR1.LSTR')
+
+Stop Listener
+STOP LISTENER('QMGR1.LSTR')
+
+Delete Listener
+DELETE LISTENER('QMGR1.LSTR')
+
+Message Handling Commands
+------------------------
+Put Message to Queue
+amqsput QL1 QMgrName
+Type message and press Enter twice to send.
+
+Put Message with Context
+amqsputc QL1 QMgrName
+
+Get Message from Queue
+amqsget QL1 QMgrName
+
+Browse Messages (Without Removing)
+amqsbcg QL1 QMgrName
+
+Browse Messages in Queue
+amqsgbr QL1 QMgrName
+
+Publish/Subscribe Commands
+-------------------------
+Publish Message to Topic
+amqspub TOPIC.NAME QMgrName
+
+Subscribe to Topic
+amqssub TOPIC.NAME QMgrName
+
+Define Subscription (RUNMQSC)
+DEFINE SUB('SUB1') TOPICSTR('/finance/sales') DEST('SALES.QUEUE')
+
+Display Subscription
+DISPLAY SUB('SUB1')
+
+Delete Subscription
+DELETE SUB('SUB1')
+
+Queue Manager Attributes (RUNMQSC)
+---------------------------------
+Display Queue Manager
+DISPLAY QMGR
+
+Display All Queue Manager Attributes
+DISPLAY QMGR ALL
+
+Alter Queue Manager — Max Message Length
+ALTER QMGR MAXMSGL(4194304)
+
+Alter Queue Manager — Dead Letter Queue
+ALTER QMGR DEADQ('DEAD.LETTER.QUEUE')
+
+Process Commands (RUNMQSC)
+----------------------------
+Define Process
+DEFINE PROCESS('PROCESS1') APPLICID('/opt/mqm/bin/runmqtrm') APPLTYPE(UNIX)
+
+Display Process
+DISPLAY PROCESS('PROCESS1')
+
+Delete Process
+DELETE PROCESS('PROCESS1')
+
+Service Commands (RUNMQSC)
+--------------------------
+Define Service
+DEFINE SERVICE('SERVICE1') SERVTYPE(SERVER) STARTCMD('/path/to/script') CONTROL(QMGR)
+
+Start Service
+START SERVICE('SERVICE1')
+
+Stop Service
+STOP SERVICE('SERVICE1')
+
+Display Service
+DISPLAY SERVICE('SERVICE1')
+
+Delete Service
+DELETE SERVICE('SERVICE1')
+
+Connection Management (RUNMQSC)
+-----------------------------
+Display All Connections
+DISPLAY CONN(*) ALL
+
+Display Connections by Type
+DISPLAY CONN(*) TYPE(CONN)
+
+Stop Connection
+STOP CONN(connectionid)
+
+Security Commands
+--------------------
+Set Channel Authentication
+SET CHLAUTH('SYSTEM.DEF.SVRCONN') TYPE(ADDRESSMAP) ADDRESS('*') USERSRC(CHANNEL) ACTION(ALLOW)
+
+Display Channel Authentication
+DISPLAY CHLAUTH(*)
+
+Disable Channel Authentication (Not Recommended)
+ALTER QMGR CHLAUTH(DISABLED)
+
+Grant User Permissions (Command Line)
+setmqaut -m QM1 -t qmgr -p username +connect +inq
+
+Grant Queue Permissions
+setmqaut -m QM1 -n QL1 -t queue -p username +put +get +browse
+
+Display User Permissions
+dspmqaut -m QM1 -t qmgr -p username
+
+Display Queue Permissions
+dspmqaut -m QM1 -n QL1 -t queue -p username
+
+Backup and Restore Commands
+Backup Queue Manager Configuration
+dmpmqcfg -m QMgrName > backup.mqsc
+
+Restore Queue Manager Configuration
+runmqsc QMgrName < backup.mqsc
+
+Utility Commands
+Display MQ Reason Code
+mqrc 2085
+
+Start MQ Explorer
+strmqcfg
+
+View Error Logs
+cat /var/mqm/qmgrs/QMgrName/errors/AMQERR01.LOG
+
+View FDC Files
+ls -ltr /var/mqm/errors/AMQ*.FDC
+
+Trigger Commands (RUNMQSC)
+Enable Triggering on Queue
+ALTER QLOCAL('QL1') TRIGGER(ON) TRIGTYPE(FIRST) INITQ('SYSTEM.DEFAULT.INITQ') PROCESS('PROCESS1')
+
+Disable Triggering
+ALTER QLOCAL('QL1') TRIGGER(OFF)
+
+Start Trigger Monitor
+runmqtrm -m QMgrName -q SYSTEM.DEFAULT.INITQ
+
+Dead Letter Queue Commands
+------------------------------
+Browse Dead Letter Queue
+amqsbcg DEAD.LETTER.QUEUE QMgrName
+
+Process Dead Letter Queue
+runmqdlq DEAD.LETTER.QUEUE QMgrName
+
+Quick Reference
+Most Commonly Used Commands
+Queue Manager
+
+dspmq                          # List all queue managers
+dspmqver                       # Show MQ version
+strmqm QM1                     # Start queue manager
+endmqm QM1                     # Stop queue manager (controlled)
+endmqm -i QM1                  # Stop queue manager (immediate)
+runmqsc QM1                    # Enter RUNMQSC mode
+
+Queues
+DEFINE QLOCAL('QL1')           # Create local queue
+DISPLAY QLOCAL('QL1') ALL      # Show queue details
+DISPLAY QLOCAL('QL1') CURDEPTH # Show queue depth
+ALTER QLOCAL('QL1') PUT(ENABLED)  # Enable PUT
+CLEAR QLOCAL('QL1')            # Clear all messages
+
+Channels
+DEFINE CHANNEL('CH1') CHLTYPE(SDR) CONNAME('host(1414)') XMITQ('XQ1')
+START CHANNEL('CH1')           # Start channel
+STOP CHANNEL('CH1')            # Stop channel
+DISPLAY CHSTATUS('CH1')        # Show channel status
+PING CHANNEL('CH1')            # Test channel
+
+Messages
+amqsput QL1 QM1                # Put message
+amqsget QL1 QM1                # Get message
+amqsbcg QL1 QM1                # Browse messages
+
+Listeners
+DEFINE LISTENER('LST1') TRPTYPE(TCP) PORT(1414)
+START LISTENER('LST1')         # Start listener
+DISPLAY LSSTATUS('LST1')       # Show listener status
+Reference: IBM MQ Documentation — https://www.ibm.com/docs/en/ibm-mq

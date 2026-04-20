@@ -1,0 +1,23 @@
+crtmqm QMDEMO
+
+strmqm QMDEMO
+
+mkdir C:\MQ_Backup
+
+runmqsc QMDEMO
+
+DEFINE QLOCAL(INPUT.Q)
+
+DEFINE QLOCAL(OUTPUT.Q)
+
+END
+
+amqsput INPUT.Q QMDEMO
+
+put some messages 
+
+dmpmqmsg -m QMDEMO -i INPUT.Q -f C:\MQ_Backup\data.txt
+
+
+dmpmqmsg -m QMDEMO -o OUTPUT.Q -f C:\MQ_Backup\data.txt
+

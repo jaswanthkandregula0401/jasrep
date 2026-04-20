@@ -1,0 +1,57 @@
+SSL COMMUNICATION QM TO QM
+
+SET UP A DQM CONCEPT
+
+cd /var/mqm/qmgrs/QM3/ssl
+
+ runmqckm -keydb -create -db key.kdb -pw 1234 -type cms -stash
+
+ runmqckm -cert -create -db key.kdb -pw 1234 -label ibmwebspheremqQM3 -dn "CN=QM3" -size 2048 -x509version 3
+
+runmqckm -cert -extract -db key.kdb -pw 1234 -label ibmwebspheremqQM3 -target QM3.arm -format ascii
+ cd ..
+cd ..
+cd QM4
+cd ssl
+
+runmqckm -keydb -create -db key.kdb -pw 1234 -type cms -stash
+
+ runmqckm -cert -create -db key.kdb -pw 1234 -label ibmwebspheremqQM3 -dn "CN=QM4" -size 2048 -x509version 3
+
+ runmqckm -cert -extract -db key.kdb -pw 1234 -label ibmwebspheremqQM3 -target QM4.arm -format ascii
+
+ cp QM4.arm /var/mqm/qmgrs/QM3/key.db
+
+ runmqckm -cert -add -db key.kdb -pw 1234 -label QM4CERT -file QM3.arm -trust enable
+
+ cd QM3
+ cd ssl
+ runmqckm -cert -add -db key.kdb -pw 1234 -label QM4CERT -file QM4.arm -trust enable
+
+runmqsc QM3
+
+ALTER CHANNEL(QM3.TO.QM4) CHLTYPE(SDR) SSLCIPH('TLS_RSA_WITH_AES_256_CBC_SHA256')REFRESH SECURITY TYPE(SSL)
+
+
+REFRESH SECURITY TYPE(SSL)
+
+end
+
+runmqsc QM4
+
+ALTER CHANNEL(QM3.TO.QM4) CHLTYPE(RCVR) SSLCIPH('TLS_RSA_WITH_AES_256_CBC_SHA256')
+
+REFRESH SECURITY TYPE(SSL)
+
+end
+
+now we can check our messages are put or get not.
+
+
+
+
+
+
+
+
+

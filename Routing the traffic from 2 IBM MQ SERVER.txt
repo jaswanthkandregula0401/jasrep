@@ -1,0 +1,85 @@
+Routing the traffic from 2 IBM MQ Servers via IBM MQ IPT
+
+
+for this we need to have three server one for sender, one for MQIPT and one for receiver 
+-----------------------------------------------------------------------------------------
+in third server wee need to create 
+
+define qlocal(RECEVQ)
+
+DEFINE LISTENER(YAS.LISTENER) TRPTYPE(TCP) PORT(1950)
+     
+START LISTENER(YAS.LISTENER)
+     
+DEFINE CHANNEL(JAS.TO.YAS) CHLTYPE(RCVR) TRPTYPE(TCP)
+    
+DIS LSSTATUS(YAS.LISTENER)
+
+END
+
+--------------------------------------------------------------------------------------------
+
+IN MIDDLE SERVER WE NEED TO SET THE CONF FILE
+
+/opt/mqipt/home/mqipt.conf
+
+[global]
+ClientAccess=true
+LogFile=/opt/mqipt/logs/mqipt.log
+Trace=0
+[route]
+ListenerPort=1900
+Destination=192.168.16.243
+DestinationPort=1950
+
+------------------------------------------------------------------------
+
+In server 1 we need to set the 
+
+DEFINE QLOCA(YAS.XMITQ) USAGE(XMITQ)
+
+define qremote(SENDQ) rname(RECEVQ) rqmname(YAS) xmitq(YAS.XMITQ)
+
+DEFINE CHANNEL(JAS.TO.YAS) CHLTYPE(SDR) TRPTYPE(TCP)  CONNAME('192.168.16.103(1900)') XMITQ(YAS.XMITQ)
+
+START CHANNEL(JAS.TO.YAS)
+
+SOMETIMES WHILE CHECKING THAT DIS IT WILL SHOW IN RETRYING 
+
+FOR THAT WE NEED TO CONFIGURE THE STOP AND START CHANNEL 
+
+IT WILL SHOW IN RUNNING 
+
+
+[root@localhost bin]# ./amqsput SENDQ JAS
+Sample AMQSPUT0 start
+target queue is SENDQ
+1
+2
+3
+4
+5
+5
+5
+5
+5
+---------------------------------------------
+
+[mqm@server bin]$ ./amqsget RECEVQ YAS
+Sample AMQSGET0 start
+message <3>
+message <4>
+message <5>
+message <5>
+message <5>
+message <5>
+message <5>
+^C
+[mqm@server bin]$
+
+
+
+
+
+
+

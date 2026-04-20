@@ -1,0 +1,170 @@
+Task Documentation
+Creation of JMS .bindings File on UNIX for IBM Product Master using IBM MQ
+1. Task Title
+
+Creation and Configuration of JMS .bindings File on UNIX using IBM MQ JMSAdmin
+
+2. Objective
+
+To create a filesystem-based JMS .bindings file on a UNIX server using IBM MQ JMSAdmin, enabling IBM Product Master (GDS) to connect to IBM MQ using JMS queues and a queue connection factory.
+
+3. Scope
+
+This task covers:
+
+Configuration of IBM MQ Java environment
+
+Setup of filesystem-based JNDI context
+
+Creation of JMS objects (queues and connection factory)
+
+Generation and verification of the .bindings file
+
+This task does not cover:
+
+MQ binding mode (shared memory)
+
+MQ channel creation
+
+Application deployment or Product Master runtime configuration
+
+4. Prerequisites
+4.1 Software Requirements
+
+IBM MQ installed on UNIX
+
+IBM MQ Java components available (/opt/mqm/java)
+
+Queue Manager running (e.g., QM1)
+
+SVRCONN channel available (e.g., SYSTEM.DEF.SVRCONN)
+
+Listener running on MQ port (e.g., 1414)
+
+4.2 User Requirements
+
+root access (for directory creation)
+
+mqm user access (for JMSAdmin execution)
+
+5. Environment Details
+Component	Value
+OS	UNIX / Linux
+MQ Installation Directory	/opt/mqm
+Queue Manager	QM1
+JNDI Directory	/opt/mqm/JNDI-Directory
+6. Procedure
+6.1 Set IBM MQ Environment Variables
+export MQ_INSTALL_DIR=/opt/mqm
+export CLASSPATH=\
+$MQ_INSTALL_DIR/java/lib/providerutil.jar:\
+$MQ_INSTALL_DIR/java/lib/com.ibm.mqjms.jar:\
+$MQ_INSTALL_DIR/java/lib/ldap.jar:\
+$MQ_INSTALL_DIR/java/lib/jta.jar:\
+$MQ_INSTALL_DIR/java/lib/jndi.jar:\
+$MQ_INSTALL_DIR/java/lib/jms.jar:\
+$MQ_INSTALL_DIR/java/lib/connector.jar:\
+$MQ_INSTALL_DIR/java/lib/fscontext.jar:\
+$MQ_INSTALL_DIR/java/lib/com.ibm.mq.jar
+
+6.2 Create JNDI Directory
+
+Run as root:
+
+mkdir -p /opt/mqm/JNDI-Directory
+chown mqm:mqm /opt/mqm/JNDI-Directory
+chmod 755 /opt/mqm/JNDI-Directory
+
+6.3 Configure JMSAdmin
+
+Edit the configuration file:
+
+vi /opt/mqm/java/bin/JMSAdmin.config
+
+
+Ensure the following entries exist:
+
+INITIAL_CONTEXT_FACTORY=com.sun.jndi.fscontext.RefFSContextFactory
+PROVIDER_URL=file:/opt/mqm/JNDI-Directory/
+
+
+Save and exit.
+
+6.4 Start JMSAdmin
+
+Run as mqm:
+
+cd /opt/mqm/java/bin
+./JMSAdmin
+
+
+Successful startup is confirmed by the prompt:
+
+InitCtx>
+
+6.5 Define JMS Objects
+
+At the InitCtx> prompt, execute the following commands:
+
+def q(XML_IN)
+def q(XML_OUT)
+def qcf(ptpQcf) transport(CLIENT) channel(SYSTEM.DEF.SVRCONN) host(127.0.0.1) port(1414) qmgr(QM1)
+end
+
+
+Explanation of Objects Created:
+
+Object	Description
+XML_IN	JMS inbound queue
+XML_OUT	JMS outbound queue
+ptpQcf	Queue Connection Factory
+transport(CLIENT)	Client mode connection
+SYSTEM.DEF.SVRCONN	Server-connection channel
+
+The end command commits the objects to disk.
+
+6.6 Verify .bindings File Creation
+
+Exit JMSAdmin and run:
+
+ls -la /opt/mqm/JNDI-Directory
+
+
+Expected output:
+
+.bindings
+
+
+This confirms successful creation of the JMS .bindings file.
+
+7. Result
+
+The .bindings file was successfully created in
+
+/opt/mqm/JNDI-Directory/.bindings
+
+
+The file contains JNDI definitions for JMS queues and a queue connection factory.
+
+The file is ready for use by IBM Product Master.
+
+8. Post-Task Actions
+
+Copy the .bindings file to Product Master directories:
+
+cp /opt/mqm/JNDI-Directory/.bindings  $TOP/etc/default/
+cp /opt/mqm/JNDI-Directory/.bindings  $TOP/etc/appsvr_<SERVER_NAME>/
+
+9. Important Notes
+
+The .bindings file is a hidden file; always use ls -la.
+
+Do not edit the .bindings file manually.
+
+Any changes must be performed via JMSAdmin.
+
+This .bindings file is JMS/JNDI specific and is unrelated to MQ shared-memory binding mode.
+
+10. Task Completion Statement
+
+The JMS .bindings file was successfully created on UNIX using IBM MQ JMSAdmin by configuring a filesystem-based JNDI context and defining JMS queues and a queue connection factory for IBM Product Master integration.

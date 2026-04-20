@@ -1,0 +1,109 @@
+MQ FINAL TASK FOR MQPUT
+
+JAYESH PRONTEFF 
+
+[root@localhost ~]# dspmq
+QMNAME(QM1)                                               STATUS(Running)
+QMNAME(QM2)                                               STATUS(Running)
+[root@localhost ~]# runmqsc QM2
+5724-H72 (C) Copyright IBM Corp. 1994, 2025.
+Starting MQSC for queue manager QM2.
+
+
+DEFINE QLOCAL(RECEVQ1)
+     1 : DEFINE QLOCAL(RECEVQ2)
+
+
+DEFINE CHANNEL(QM1.TO.QM2) CHLTYPE(RCVR)
+     3 : DEFINE CHANNEL(QM1.TO.QM2) CHLTYPE(RCVR)
+AMQ8014I: IBM MQ channel created.
+DEFINE LSTR(QM2.LSTR) TRPTYPE(TCP) PORT(1414)
+     4 : DEFINE LSTR(QM2.LSTR) TRPTYPE(TCP) PORT(1414)
+AMQ8626I: IBM MQ listener created.
+START LSTR(QM2.LSTR)
+     5 : START LSTR(QM2.LSTR)
+AMQ8021I: Request to start IBM MQ listener accepted.
+DIS LSSTATUS(QM2.LSTR)
+     6 : DIS LSSTATUS(QM2.LSTR)
+AMQ8631I: Display listener status details.
+   LISTENER(QM2.LSTR)                      STATUS(RUNNING)
+   PID(137960)                             STARTDA(2026-01-02)
+   STARTTI(14.09.56)                       DESCR( )
+   TRPTYPE(TCP)                            CONTROL(MANUAL)
+   IPADDR(*)                               PORT(1414)
+   BACKLOG(100)
+END
+     7 : END
+--------------------------------------------------------------------------
+
+
+[root@localhost ~]# runmqsc QM1
+5724-H72 (C) Copyright IBM Corp. 1994, 2025.
+Starting MQSC for queue manager QM1.
+
+
+DEFINE QLOCAL(QM2) USAGE(XMITQ)
+     1 : DEFINE QLOCAL(QM2) USAGE(XMITQ)
+AMQ8006I: IBM MQ queue created.
+DEFINE SUB(SUB1) TOPICSTR(JASU) DEST(RECEVQ1) DESTQMGR(QM2)
+     2 : DEFINE SUB(SUB1) TOPICSTR(JASU) DEST(RECEVQ1) DESTQMGR(QM1)
+AMQ8094I: IBM MQ subscription created.
+DEFINE SUB(SUB2) TOPICSTR(JASU) DEST(RECEVQ2) DESTQMGR(QM2)
+     3 : DEFINE SUB(SUB2) TOPICSTR(JASU) DEST(RECEVQ2) DESTQMGR(QM2)
+AMQ8094I: IBM MQ subscription created.
+DEFINE TOPIC(TEXT) TOPICSTR('JASU')
+     6 : DEFINE TOPIC(TEXT) TOPICSTR('JASU')
+AMQ8690I: IBM MQ topic created.
+DEFINE QALIAS(SENDQ) TARGET(TEXT) TARGTYPE(TOPIC)
+     8 : DEFINE QALIAS(SENDQ) TARGET(TEXT) TARGTYPE(TOPIC)
+AMQ8006I: IBM MQ queue created.
+DEFINE CHANNEL(QM1.TO.QM2) CHLTYPE(SDR) XMITQ(QM2) CONNAME('LOCALHOST(1414)')
+    10 : DEFINE CHANNEL(QM1.TO.QM2) CHLTYPE(SDR) XMITQ(QM2) CONNAME('LOCALHOST(1414)')
+AMQ8014I: IBM MQ channel created.
+START CHANNEL(QM1.TO.QM2)
+     1 : START CHANNEL(QM1.TO.QM2)
+AMQ8018I: Start IBM MQ channel accepted.
+DIS CHS(*)
+     2 : DIS CHS(*)
+AMQ8417I: Display Channel Status details.
+   CHANNEL(QM1.TO.QM2)                     CHLTYPE(SDR)
+   CONNAME(127.0.0.1(1414))                CURRENT
+   RQMNAME(QM2)                            STATUS(RUNNING)
+   SUBSTATE(MQGET)                         XMITQ(QM2)
+
+DEFINE QLOCAL(RECEVQ2)
+DEFINE LSTR(L1414) TRPTYPE(TCP) PORT(1415)
+STR LSTR(L1414)
+DIS LSSTATUS(L1414)
+DEFINE CHL(APP.SVRCONN) CHLTYPE(SVRCONN) TRPTYPE(TCP) MCAUSER(‘mqm’)
+ALTER QMGR CHLAUTH(DISABLED)
+ALTER QMGR CONNAUTH(‘  ‘)
+REFRESH SCEURITY TYPE(CONNAUTH)
+END
+-----------------------------------------------------------------------------
+
+in rfhultic
+
+queue manger name 
+
+QM1 [APP.SVRCONN/TCP/192.168.16.241(1415)]
+
+queue name
+
+SENDQ
+
+TOPIC NAME
+
+TEXT
+
+TOPIC 
+
+JASU
+
+TAP ON PUBLISH
+
+CHECK THE CURDEPTH OF LOCALQUEUE
+
+----------------------------------------------------------------------------
+
+

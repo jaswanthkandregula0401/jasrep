@@ -1,0 +1,99 @@
+DQM SETUP IN MQ
+
+C:\Windows\System32>dspmq
+QMNAME(QM1)                                               STATUS(Running)
+QMNAME(QM2)                                               STATUS(Running)
+
+__________________________________________________________________________________________
+RECEVER SIDE
+
+C:\Windows\System32>runmqsc QM2
+5724-H72 (C) Copyright IBM Corp. 1994, 2024.
+Starting MQSC for queue manager QM2.
+
+
+DEFINE QLOCAL(RECEVQ)
+     1 : DEFINE QLOCAL(RECEVQ)
+AMQ8006I: IBM MQ queue created.
+DEFINE CHANNEL(QM1.TO.QM2) CHLTYPE(RCVR)
+     2 : DEFINE CHANNEL(QM1.TO.QM2) CHLTYPE(RCVR)
+AMQ8014I: IBM MQ channel created.
+DEF LSTR(LSTR2) TRPTYPE(TCP) PORT(1414)
+     3 : DEF LSTR(LSTR2) TRPTYPE(TCP) PORT(1414)
+AMQ8626I: IBM MQ listener created.
+START LSTR(LSTR2)
+     4 : START LSTR(LSTR2)
+AMQ8021I: Request to start IBM MQ listener accepted.
+DISPLAY LSSTATUS(*)
+     5 : DISPLAY LSSTATUS(*)
+AMQ8631I: Display listener status details.
+   LISTENER(LSTR2)                         STATUS(RUNNING)
+   PID(14576)
+END
+     6 : END
+	 
+	 __________________________________________________________________________________________
+	 SENDER SIDE
+
+C:\Windows\System32>runmqsc QM1
+5724-H72 (C) Copyright IBM Corp. 1994, 2024.
+Starting MQSC for queue manager QM1.
+
+DEF QLOCAL(QM2) USAGE(XMITQ)
+     2 : DEF QLOCAL(QM2) USAGE(XMITQ)
+AMQ8006I: IBM MQ queue created.
+DEF QREMOTE(SENDQ) RNAME(RECEVQ) RQMNAME(QM2) XMITQ(QM2)
+     3 : DEF QREMOTE(SENDQ) RNAME(RECEVQ) RQMNAME(QM2) XMITQ(QM2)
+AMQ8006I: IBM MQ queue created.
+DEF CHANNEL(QM1.TO.QM2) CHLTYPE(SDR) XMITQ(QM2) CONNAME('LOCALHOST(1414)')
+     4 : DEF CHANNEL(QM1.TO.QM2) CHLTYPE(SDR) XMITQ(QM2) CONNAME('LOCALHOST(1414)')
+AMQ8014I: IBM MQ channel created.
+START CHANNEL(QM1.TO.QM2)
+     5 : START CHANNEL(QM1.TO.QM2)
+AMQ8018I: Start IBM MQ channel accepted.
+DIS CHS(*)
+     6 : DIS CHS(*)
+AMQ8417I: Display Channel Status details.
+   CHANNEL(QM1.TO.QM2)                     CHLTYPE(SDR)
+   CONNAME(127.0.0.1(1414))                CURRENT
+   RQMNAME(QM2)                            STATUS(RUNNING)
+   SUBSTATE(MQGET)                         XMITQ(QM2)
+END
+     7 : END
+	 
+	 
+
+__________________________________________________________________________________________
+TESTING
+C:\Windows\System32>amqsput SENDQ QM1
+Sample AMQSPUT0 start
+target queue is SENDQ
+q
+q
+q
+q1
+1
+1
+1
+1
+
+Sample AMQSPUT0 end
+
+C:\Windows\System32>amqsput RECEVQ QM2
+Sample AMQSPUT0 start
+target queue is RECEVQ
+^Z^C
+C:\Windows\System32>amqsget RECEVQ QM2
+Sample AMQSGET0 start
+message <q>
+message <q>
+message <q>
+message <q1>
+message <1>
+message <1>
+message <1>
+message <1>
+no more messages
+Sample AMQSGET0 end
+
+C:\Windows\System32>

@@ -1,0 +1,38 @@
+webconsole for IBM MQ in Linux server
+--------------------------------------
+while setting a webconsole we change our directory to configuration.
+
+cd /opt/mqm/web/mq/samp/configuration
+
+copy the file and copy to the destination path.----
+cp basic_registry.xml /var/mqm/web/installations/Installation1/servers/mqweb/
+
+change directory to mq web--- rename the files inside that.-----------
+cd /var/mqm/web/installations/Installation1/servers/mqweb/
+
+[mqm@localhost web]$ cd installations/Installation1/servers/mqweb/
+[mqm@localhost mqweb]$ mv mqwebuser.xml mqwebuser.xml.old
+[mqm@localhost mqweb]$ mv basic_registry.xml mqwebuser.xml
+
+---error for setting properties----
+
+[mqm@localhost mqweb]$ setmqweb properties -k httpHost -v "*"
+MQWB1120E: Permission denied when attempting to update configuration file 'mqwebuser.xml'.
+A request was made to update the configuration file, however the operation was unsuccessful because the IBM MQ operating environment has insufficient permissions to update the file.
+Check the access permissions of the file to be updated and if necessary alter them to include write permission for the IBM MQ user ID. Also check that the IBM MQ user ID has search access on all directories which compose the path to the file.
+
+----solution for error---
+[mqm@localhost mqweb]$ chmod 640 mqwebuser.xml
+[mqm@localhost mqweb]$ setmqweb properties -k httpHost -v "*"
+MQWB1100I: The 'setmqweb' command completed successfully.
+[mqm@localhost mqweb]$ strmqweb
+
+Server mqweb is already running with process ID 182292.
+[mqm@localhost mqweb]$ dspmqweb
+MQWB1124I: Server 'mqweb' is running.
+URLS:
+  https://0.0.0.0:9443/ibmmq/rest/
+  http://0.0.0.0:9080/ibmmq/rest/
+  https://0.0.0.0:9443/ibmmq/console/
+  http://0.0.0.0:9080/ibmmq/console/
+[mqm@localhost mqweb]$
