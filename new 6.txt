@@ -1,0 +1,57 @@
+change ip for etho in datapower 
+
+
+
+Step 1 — Check Current IP First
+
+From CLI:
+
+show interface:
+
+Look at:
+
+eth0
+
+
+Step 2 — Change IP on eth0
+
+Now enter configuration mode:
+
+configure terminal
+
+Then:
+
+interface eth0
+
+Now change IP like this:
+
+ip address <NEW_IP> <SUBNET_MASK>
+
+Example for NAT network:
+
+ip address 192.168.44.10 255.255.255.0
+
+Then exit:
+
+exit
+
+
+
+Step 4 — Save Configuration
+write memory
+
+Step 5 — Verify
+show interface
+
+
+You must see new IP under eth0.
+
+
+Once changed, test:
+
+ping <new-ip>
+
+
+Then open:
+
+https://<new-ip>:9090

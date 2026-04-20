@@ -1,0 +1,304 @@
+📄 mTLS Certificate Generation – Local Machine (OpenSSL – Windows)
+🔹 Environment
+
+OS: Windows
+
+OpenSSL Installed at:
+C:\Program Files\OpenSSL-Win64\bin\openssl.exe
+
+Working directory created at:
+C:\mtls_lab
+
+🔐 STEP 1 – Create Working Directory
+mkdir C:\mtls_lab
+
+🔐 STEP 2 – Generate Root CA Private Key
+"C:\Program Files\OpenSSL-Win64\bin\openssl.exe" genrsa -out C:\mtls_lab\ca.key 2048
+
+✔ Output:
+ca.key
+
+
+This is the private key of the Certificate Authority.
+
+🔐 STEP 3 – Generate Root CA Certificate (Self-Signed)
+"C:\Program Files\OpenSSL-Win64\bin\openssl.exe" req -new -x509 -key C:\mtls_lab\ca.key -out C:\mtls_lab\ca.crt -days 365
+
+During execution, entered:
+Country Name: IN
+State: TEL
+Locality: HYBD
+Common Name: PRONTEFF
+
+✔ Output:
+ca.crt
+
+
+This is the root CA certificate.
+
+🔐 STEP 4 – Generate Server Private Key
+"C:\Program Files\OpenSSL-Win64\bin\openssl.exe" genrsa -out C:\mtls_lab\server.key 2048
+
+✔ Output:
+server.key
+
+🔐 STEP 5 – Generate Server CSR (Certificate Signing Request)
+"C:\Program Files\OpenSSL-Win64\bin\openssl.exe" req -new -key C:\mtls_lab\server.key -out C:\mtls_lab\server.csr
+
+✔ Output:
+server.csr
+
+🔐 STEP 6 – Sign Server Certificate Using CA
+"C:\Program Files\OpenSSL-Win64\bin\openssl.exe" x509 -req -in C:\mtls_lab\server.csr -CA C:\mtls_lab\ca.crt -CAkey C:\mtls_lab\ca.key -CAcreateserial -out C:\mtls_lab\server.crt -days 365
+
+✔ Output:
+server.crt
+ca.srl
+
+
+Now server certificate is signed by your CA.
+
+🔐 STEP 7 – Generate Client Private Key
+"C:\Program Files\OpenSSL-Win64\bin\openssl.exe" genrsa -out C:\mtls_lab\client.key 2048
+
+✔ Output:
+client.key
+
+🔐 STEP 8 – Generate Client CSR
+"C:\Program Files\OpenSSL-Win64\bin\openssl.exe" req -new -key C:\mtls_lab\client.key -out C:\mtls_lab\client.csr
+
+✔ Output:
+client.csr
+
+🔐 STEP 9 – Sign Client Certificate Using CA
+"C:\Program Files\OpenSSL-Win64\bin\openssl.exe" x509 -req -in C:\mtls_lab\client.csr -CA C:\mtls_lab\ca.crt -CAkey C:\mtls_lab\ca.key -CAcreateserial -out C:\mtls_lab\client.crt -days 365
+
+✔ Output:
+client.crt
+
+📂 Final Files Created in C:\mtls_lab
+ca.key        → Root CA private key
+ca.crt        → Root CA certificate
+ca.srl        → Serial number file
+
+server.key    → Server private key
+server.csr    → Server CSR
+server.crt    → Server certificate (signed by CA)
+
+client.key    → Client private key
+client.csr    → Client CSR
+client.crt    → Client certificate (signed by CA)
+
+🧠 What You Actually Built (Concept)
+
+You created:
+
+           Root CA
+             |
+     -----------------
+     |               |
+  Server Cert     Client Cert
+
+
+Both certificates are trusted because they are signed by the same CA.
+
+That is the foundation of Two-Way SSL (mTLS).
+
+🎯 Interview Explanation Version
+
+If asked:
+
+What did you do on your local machine before configuring mTLS?
+
+You answer:
+
+I generated a Root CA private key and self-signed certificate using OpenSSL.
+Then I created separate private keys and CSRs for server and client.
+I signed both server and client certificates using the same Root CA.
+This allowed me to configure mutual TLS authentication in DataPower.
+
+That answer is technically strong 💪
+
+🔹 PHASE 4 – Upload Certificates to DataPower
+
+Login to DataPower Web GUI
+
+✅ Step 10 – Upload Files
+
+Go to:
+
+Objects → Crypto Configuration → Crypto Certificate
+
+
+Upload:
+
+server.key
+
+server.crt
+
+ca.crt
+
+Then upload client CA (same ca.crt used as trust)
+
+🔹 PHASE 5 – Create Crypto Objects
+✅ Step 11 – Create Server Crypto Key
+Objects → Crypto Configuration → Crypto Key
+
+
+Name:
+
+server_key
+
+
+Select:
+
+server.key
+
+✅ Step 12 – Create Server Certificate Object
+Objects → Crypto Configuration → Crypto Certificate
+
+
+Name:
+
+server_cert
+
+
+Select:
+
+server.crt
+
+✅ Step 13 – Create Identification Credentials (Server Side)
+Objects → Crypto Configuration → Identification Credentials
+
+
+Name:
+
+mtls_idcred
+
+
+Private Key:
+
+server_key
+
+
+Certificate:
+
+server_cert
+
+✅ Step 14 – Create Validation Credentials (TrustStore)
+Objects → Crypto Configuration → Validation Credentials
+
+
+Name:
+
+mtls_valcred
+
+
+Add trusted CA certificate:
+
+ca.crt
+
+
+✔ This validates client certificate
+
+🔹 PHASE 6 – Create TLS Server Profile
+✅ Step 15 – Create TLS Server Profile
+Objects → Crypto Configuration → TLS Server Profile
+
+
+Name:
+
+mtls_server_profile
+
+
+Set:
+
+Identification Credentials → mtls_idcred
+Validation Credentials → mtls_valcred
+Client Authentication → Required
+
+
+✔ This enables Two-Way SSL
+
+🔹 PHASE 7 – Create HTTPS Handler (mTLS Port)
+✅ Step 16 – Create HTTPS Source Protocol Handler
+Objects → Protocol Handlers → HTTPS Handler
+
+
+Name:
+
+mtls_https_handler
+
+
+Port:
+
+5550
+
+
+TLS Server Profile:
+
+mtls_server_profile
+
+
+Save.
+
+🔹 PHASE 8 – Attach Handler to MPGW
+✅ Step 17 – Edit Multi-Protocol Gateway
+Services → Multi-Protocol Gateway → Edit
+
+
+Front Side Protocol:
+
+Add:
+
+mtls_https_handler
+
+
+Apply
+Save Configuration
+
+🔹 PHASE 9 – Test mTLS
+🔹 Using OpenSSL
+openssl s_client -connect 192.168.17.221:5550 -cert C:\mtls_lab\client.crt -key C:\mtls_lab\client.key -CAfile C:\mtls_lab\ca.crt
+
+
+If successful:
+
+Verify return code: 0 (ok)
+
+🔹 Using Postman
+
+Settings → Certificates
+Add:
+
+Host: 192.168.17.221
+Port: 5550
+CRT: client.crt
+KEY: client.key
+
+
+Send request to:
+
+https://192.168.17.221:5550
+
+🎯 Final Flow (Two-Way SSL)
+Client → presents client certificate
+        ↓
+DataPower verifies using CA
+        ↓
+DataPower presents server certificate
+        ↓
+Client verifies using CA
+        ↓
+Secure mTLS session established
+
+🧠 Interview Explanation (Short Version)
+
+I created a Root CA using OpenSSL, generated server and client certificates signed by the CA.
+Uploaded certificates into DataPower.
+Configured Identification Credentials for server identity.
+Configured Validation Credentials to validate client certificates.
+Created TLS Server Profile with client authentication required.
+Attached TLS profile to HTTPS handler on port 5550.
+Attached handler to MPGW service.
+Verified handshake using OpenSSL s_client.

@@ -1,0 +1,26 @@
+docker on linux ( rhel 8.4)
+
+first we need subscription of rhel
+
+and we need to doenload the idg_lx10600.lts.nonprod.tar    from the ibm 
+
+[root@localhost jasu]# tar -xvf idg_lx10600.lts.nonprod.tar
+idg_lx10600.lts.nonprod.image.x86_64.rpm
+idg_lx10600.lts.common.x86_64.rpm
+
+
+ subscription-manager repos --enable codeready-builder-for-rhel-8-$(arch)-rpms
+
+ yum install https://dl.fedoraproject.org/pub/epel/epel-release-latest-8.noarch.rpm
+
+ yum install schroot
+ 
+  yum install idg_lx10600.lts.nonprod.image.x86_64.rpm idg_lx10600.lts.common.x86_64.rpm
+  
+  systemctl start datapower
+  
+   yum install telnet
+   
+    telnet 127.0.0.1 2200 
+	
+	

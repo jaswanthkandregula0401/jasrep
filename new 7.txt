@@ -1,0 +1,160 @@
+intalize the datapower in vmareware workstation pro. 
+
+follow ths link 
+https://www.ibm.com/docs/en/datapower-gateway/10.6.x?topic=configuration-initializing-appliance
+
+in this link we have resources in each link.
+
+to see what port was listening that 
+
+
+idg# show web-mgmt
+
+web-mgmt [up]
+--------
+ admin-state enabled
+ ip-address 0.0.0.0
+ port 9090
+ save-config-overwrite on
+ idle-timeout 600 Seconds
+ acl web-mgmt [up]
+ ssl-config-type server
+ enable-sts on
+
+idg#
+idg# show ssh
+
+ssh [up]
+---
+ admin-state enabled
+ ip-address 0.0.0.0
+ port 22
+ acl ssh [up]
+ maximum-connections 0
+
+-----------------------------------------------------
+user creation in web UI
+
+refrence link:
+https://www.ibm.com/docs/en/datapower-gateway/10.6.0?topic=accounts-creating-user
+
+--------------------------------
+creation of system level user in cli
+
+idg# configure terminal
+Global mode
+idg(config)# user jaswanth
+New User configuration
+idg(config user jaswanth)# password zxcvbnm
+Cleared RBM cache
+idg(config user jaswanth)# access-level privileged
+idg(config user jaswanth)# exit
+idg(config)# write memory
+Overwrite previously saved configuration? Yes/No [y/n]: y
+Configuration saved successfully.
+idg(config)#
+-----------------------------------------------------------
+change of web gui port in command line
+idg# configure terminal
+idg(config)# web-mgmt
+idg(config web-mgmt)# port 9443
+idg(config web-mgmt)# exit
+idg(config)# exit
+--------------------------------------------------------------
+creation of domain in cli
+
+switch domian default 
+configure terminal
+domain jasu
+admin-state enabled
+exit
+exit
+show domain it will display the domain
+
+----------------------------------------------------------------
+for setting a time in cli
+
+configure terminal
+show time --------to see the time was good or not
+
+for set the time and date 
+
+clock 2026-02-17
+
+clock 10:02:50
+
+write memory to save it
+
+.................................................................
+set time in data power GUI 
+
+open control panel > administartion > device > time settings > local time zone in IST
+
+dns setting
+
+network > interface > DNS settings > DNS server change the ip as 8.8.8.8 enter apply
+
+below the DNS service we have NTP Servie enable it 
+
+in NTP server enter this 
+time.google.com
+apply 
+
+your time synce from now..
+----------------------------------------------------------------------------
+to enable store in application domain use this command 
+
+configure domain app-domain
+set visibility visible
+exit   
+
+just check this and make a configuration for this\
+-------------------------------------------------------------------------------
+to see audit logs in cli
+
+idg# configure terminal
+Global mode
+idg(config)# audit-log
+Modify Audit log settings configuration
+
+idg(config audit-log-settings)# admin-state enabled
+idg(config audit-log-settings)# exit
+idg(config)# write memory
+Overwrite previously saved configuration? Yes/No [y/n]: y
+Configuration saved successfully.
+
+show audit-log
+ to see audit logs
+before enabling this we can see like this 
+ 
+ idg# show audit-log
+
+audit-log-settings [up]
+------------------
+ admin-state enabled
+ size 1000 KB
+ rotate 3
+ audit-level standard
+
+
+idg# 
+we can use this amount storage in real time sceanrio or anything 
+Audit logs → 25–35%
+System logs → 5–10%
+ ----------------------------------------------------------------------------------
+ 
+-->what is data power? (W,W,W)
+-->uses of dp
+-->ssl
+-->types of ssl certificates
+-->difference between certificates
+-->what,where,why,how tls profiles
+-->ciphers cpc,gcm/gmc
+-->Types of Algorithms
+-->messaging protocols
+-->Transformation types
+-->what is keystore, truststore, link to tls profile
+----------------------------------------------------------------
+to change ssh port in cli 
+idg(config)# ssh 192.168.17.221 22
+-------------------------------------------------------------

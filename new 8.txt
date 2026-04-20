@@ -1,0 +1,258 @@
+📘 One-Way SSL Configuration – Complete Procedure (DataPower 10.6.0)
+🎯 Objective
+
+Enable HTTPS on a service using a self-signed certificate and verify TLS handshake.
+
+🔹 PHASE 1 – Login to DataPower
+Step 1 – Access Web GUI
+
+Open browser:
+
+https://<DataPower-IP>:9443
+
+
+Example:
+
+https://192.168.17.221:9443
+
+
+Login as admin.
+
+🔹 PHASE 2 – Generate Private Key & Certificate
+Step 2 – Create Self-Signed Certificate
+
+Navigate:
+
+Objects → Crypto Configuration → Crypto Tools
+
+
+Click:
+
+Create Self-Signed Certificate
+
+
+Fill the following:
+
+Field	Value Used
+Key Type	RSA
+Key Length	2048
+Signature Algorithm	SHA256
+Common Name (CN)	192.168.17.221
+Country	IN
+State	TEL
+Locality	HYBD
+Valid Days	365
+Key File Location	cert:///
+
+Click Apply
+
+🔹 What This Did Internally
+
+DataPower automatically:
+
+✔ Generated RSA Private Key
+✔ Stored it in cert:///
+✔ Created Certificate file
+✔ Created Crypto Key object
+✔ Created Crypto Certificate object
+
+🔹 PHASE 3 – Verify Crypto Objects
+Step 3 – Verify Private Key
+
+Navigate:
+
+Objects → Crypto Configuration → Key
+
+
+Confirm:
+
+Key object present
+
+Administrative state = enabled
+
+Status = up
+
+Step 4 – Verify Certificate
+
+Navigate:
+
+Objects → Crypto Configuration → Certificate
+
+
+Confirm:
+
+Certificate object present
+
+Status = up
+
+🔹 PHASE 4 – Create Identification Credential
+Step 5 – Create Identification Credential
+
+Navigate:
+
+Objects → Crypto Configuration → Identification credentials
+
+
+Click Add
+
+Fill:
+
+Field	Value
+Name	server_ident_cred
+Key	<generated key name>
+Certificate	servercert
+Administrative state	enabled
+
+Click Apply
+
+🔹 Purpose
+
+Identification Credential binds:
+
+Private Key + Certificate
+
+
+This represents server identity during TLS handshake.
+
+🔹 PHASE 5 – Create TLS Server Profile
+Step 6 – Create TLS Server Profile
+
+Navigate:
+
+Objects → Crypto Configuration → TLS server profile
+
+
+Click Add
+
+Fill:
+
+Field	Value
+Name	server_tls_profile
+Identification Credential	server_ident_cred
+SSLv3	Disabled
+TLS 1.0	Disabled
+TLS 1.1	Disabled
+TLS 1.2	Enabled
+TLS 1.3	Enabled
+Administrative state	enabled
+
+Click Apply
+
+🔹 What This Does
+
+Defines:
+
+Allowed TLS versions
+
+Cipher negotiation
+
+Server certificate to present
+
+🔹 PHASE 6 – Create Service (MPGW)
+Step 7 – Create Multi-Protocol Gateway
+
+Navigate:
+
+Services → Multi-Protocol Gateway → Add
+
+
+Fill:
+
+Field	Value
+Name	test_ssl_service
+Type	static-backend
+Default Backend URL	http://example.com
+ (for testing)
+Administrative state	enabled
+
+Click Apply
+
+🔹 PHASE 7 – Configure HTTPS Front Side Handler
+Step 8 – Add HTTPS Handler
+
+Inside MPGW:
+
+Go to:
+
+Front Side Settings → Add HTTPS Front Side Handler
+
+
+Fill:
+
+Field	Value
+Local Address	0.0.0.0
+Local Port	443
+TLS Server Profile	server_tls_profile
+Administrative state	enabled
+
+Click Apply
+
+🔹 PHASE 8 – Save Configuration
+Step 9 – Save Config
+
+Click:
+
+Save Config
+
+
+Important:
+Without saving, configuration will be lost after reboot.
+
+🔹 PHASE 9 – Validate One-Way SSL
+Step 10 – Test Using OpenSSL
+
+On client machine:
+
+openssl s_client -connect 192.168.17.221:443
+
+Step 11 – Confirm Successful Handshake
+
+Look for these lines:
+
+CONNECTED
+SSL handshake has read ...
+Protocol: TLSv1.3
+Cipher: TLS_AES_256_GCM_SHA384
+subject=CN=192.168.17.221
+issuer=CN=192.168.17.221
+Verify return code: 18 (self-signed certificate)
+
+🔹 What This Confirms
+
+✔ TCP connection established
+✔ TLS handshake successful
+✔ Server certificate presented
+✔ Strong cipher negotiated
+✔ One-way SSL working
+
+🔹 Final Architecture
+Client
+   ↓ HTTPS (TLS Server Profile)
+DataPower MPGW
+   ↓ HTTP Backend
+Backend Server
+
+🔹 What This Configuration Achieved
+
+Enabled HTTPS
+
+Server authentication only
+
+No client certificate required
+
+TLS 1.2 / 1.3 secure negotiation
+
+🔹 If Asked: What Was NOT Done?
+
+No client certificate validation
+
+No validation credential
+
+No mutual TLS
+
+No CRL/OCSP
+
+No backend TLS
+
+This was purely One-Way SSL.
+

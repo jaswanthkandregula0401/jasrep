@@ -1,0 +1,15 @@
+important topics links
+
+https://www.ibm.com/docs/en/datapower-gateway/10.6.0?topic=development-api-gateway-api-connect
+
+
+Creating identification credentials
+https://www.ibm.com/docs/en/datapower-gateway/10.6.0?topic=connections-creating-identification-credentials 
+
+validation credentials 
+https://www.ibm.com/docs/en/datapower-gateway/10.6.0?topic=connections-creating-validation-credentials 
+
+
+deliverables like OVA/OVF file 
+https://www.ibm.com/docs/en/datapower-gateway/10.6.0?topic=virtual-deliverables 
+
