@@ -1,0 +1,151 @@
+C:\apiconnect\toolkit-windows>apic login --server api-manager-uiapim.prontefflabs.com --sso --context provider
+Please copy and paste the url https://api-manager-uiapim.prontefflabs.com/manager/auth/manager/sign-in/?from=TOOLKIT to a browser to start the authentication process.
+Do you want to open the url in default browser? [y/n]: y ----- when you tap on y it will redirect to your webpage in there we need 
+API Key? 36c79a7e-dae2-4ed4-886e-ecb6f5d839aa
+Logged into api-manager-uiapim.prontefflabs.com successfully
+
+or 
+
+C:\apiconnect\toolkit-windows>apic login --server api-manager-uiapim.prontefflabs.com
+Enter your API Connect credentials
+Realm? provider/default-idp-2
+Username? apic
+Password?
+Logged into api-manager-uiapim.prontefflabs.com successfully
+
+apic login --server api-manager-uiapim.prontefflabs.com --realm provider/default-idp-2 --username apic --password welcome@123
+
+
+for logout
+
+apic logout --api-manager-uiapim.prontefflabs.com
+
+create and validation of APIs and products
+
+apic create:api --title apij --product "apij-prod"
+
+apic validate apij.yaml
+
+apic validate apij-prod.yaml
+
+
+to delete an old client credentials
+
+C:\apiconnect\toolkit-windows>apic client-creds:clear
+Deleted client credentials.
+
+
+The command output verifies that the user has valid access to the lab provider organization, which is active and ready for API publishing operations.
+C:\apiconnect\toolkit-windows>apic orgs:list --my --server api-manager-uiapim.prontefflabs.com
+
+command to see the catalogs
+
+C:\apiconnect\toolkit-windows>apic catalogs:list --org lab --server api-manager-uiapim.prontefflabs.com
+catalog   https://platform-apiapim.prontefflabs.com/api/catalogs/37ed771f-bd78-4cbe-bb81-8d60a8f34b7d/1b4cfbe1-f669-4c92-a4e5-7b4582d57c33
+testing   https://platform-apiapim.prontefflabs.com/api/catalogs/37ed771f-bd78-4cbe-bb81-8d60a8f34b7d/1394f7b9-361a-4437-97c4-d1bedfea519d
+sandbox   https://platform-apiapim.prontefflabs.com/api/catalogs/37ed771f-bd78-4cbe-bb81-8d60a8f34b7d/05886b67-f093-43a0-a31e-755eb9cf293a
+
+
+publish of api and product in catalog
+
+apic products:publish apitest-prods.yaml --org lab --catalog sandbox --server api-manager-uiapim.prontefflabs.com
+
+
+
+commands to create api and publish 
+
+=====================================================
+IBM API CONNECT - END TO END WORKFLOW (CLI RUNBOOK)
+=====================================================
+-----------------------------
+STEP 1: LOGIN
+-----------------------------
+apic login --server api-manager-uiapim.prontefflabs.com
+-----------------------------
+STEP 2: CREATE API + PRODUCT
+-----------------------------
+apic create:api --title apitest --product "apitest-prods"
+-----------------------------
+STEP 3: EDIT API YAML (MANUAL)
+-----------------------------
+Open file: apitest.yaml
+CHANGE 1:
+basePath: /api
+TO:
+basePath: /
+CHANGE 2:
+target-url: https://$(target-url)$(request.path)
+TO:
+target-url: https://jsonplaceholder.typicode.com$(request.path)
+-----------------------------
+STEP 4: VALIDATE FILES
+-----------------------------
+apic validate apitest.yaml
+apic validate apitest-prods.yaml
+-----------------------------
+STEP 5: PUBLISH PRODUCT
+-----------------------------
+apic products:publish apitest-prods.yaml --org lab --catalog sandbox --server api-manager-uiapim.prontefflabs.com
+-----------------------------
+STEP 6: GET PRODUCT URL
+-----------------------------
+apic products:list apitest-prods --scope catalog --org lab --catalog sandbox --server api-manager-uiapim.prontefflabs.com
+COPY the product URL from output
+-----------------------------
+STEP 7: GET CONSUMER ORG
+-----------------------------
+apic consumer-orgs:list --org lab --catalog sandbox --server api-manager-uiapim.prontefflabs.com
+Use: consumer
+-----------------------------
+STEP 8: CREATE APPLICATION
+-----------------------------
+echo name: myapp> app.yaml
+echo title: MyApp>> app.yaml
+echo summary: test app>> app.yaml
+apic apps:create app.yaml --org lab --catalog sandbox --consumer-org consumer --server api-manager-uiapim.prontefflabs.com
+SAVE:
+client_id
+client_secret
+-----------------------------
+STEP 9: CREATE SUBSCRIPTION
+-----------------------------
+echo name: mysub> sub.yaml
+echo plan: default>> sub.yaml
+echo product_url: PASTE_PRODUCT_URL_HERE>> sub.yaml
+apic subscriptions:create sub.yaml --org lab --catalog sandbox --consumer-org consumer --app myapp --server api-manager-uiapim.prontefflabs.com
+-----------------------------
+STEP 10: TEST IN POSTMAN
+-----------------------------
+URL:
+https://192.168.19.36:9443/lab/sandbox/users
+HEADERS:
+X-IBM-Client-Id: <client_id>
+X-IBM-Client-Secret: <client_secret>
+-----------------------------
+EXPECTED RESPONSE
+-----------------------------
+200 OK with JSON data
+=====================================================
+IMPORTANT RULES (DO NOT IGNORE)
+=====================================================
+RULE 1:
+Every time you run:
+apic products:publish
+→ You MUST create a new subscription
+RULE 2:
+Always use latest product URL
+RULE 3:
+Do NOT test before subscription
+RULE 4:
+YAML changes require re-publish
+=====================================================
+COMMON ERRORS
+=====================================================
+401 → Wrong client_id / secret
+403 → Not subscribed
+500 → Backend URL wrong
+404 → Wrong basePath / URL
+=====================================================
+END
+=====================================================
+ 

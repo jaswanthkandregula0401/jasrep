@@ -1,0 +1,146 @@
+Preparing the management subsystem for deployment  
+
+C:\>cd apiconnect
+
+C:\apiconnect>apicup version
+APIConnect 10.0.8.6
+Installer 9.0.0
+
+C:\apiconnect>apicup init my-apic-project3
+Creating project in my-apic-project directory
+
+C:\apiconnect>cd my-apic-project
+
+copy that apicup.exe inti my-apic-project dirextory
+
+C:\apiconnect\my-apic-project>apicup licenses accept L-HTFS-UAXYM3
+
+C:\apiconnect\my-apic-project>apicup licenses list
+Licenses available for current version:
+        ID: L-HTFS-UAXYM3
+        Name: IBM API Connect Enterprise V10.0.8.1+
+        URL: https://ibm.biz/Bdan6M
+
+        ID: L-FTGN-WUM5C5
+        Name: IBM Cloud Pak for Integration - API Calls 16.1.0
+        URL: https://ibm.biz/BdmPjg
+
+        ID: L-SBZZ-CNR329
+        Name: IBM webMethods Hybrid Integration Subscription 11.2
+        URL: https://ibm.biz/BdnaFK
+
+Accepted licenses:
+        ID: L-HTFS-UAXYM3
+        Product Version: 10.0.8.6
+        URL: https://ibm.biz/Bdan6M
+		
+		
+C:\apiconnect\my-apic-project>apicup subsys create apimanagement management
+
+C:\apiconnect\my-apic-project>apicup subsys list
+Name           Type                 Target
+apimanagement  ManagementSubsystem  appliance
+
+C:\apiconnect\my-apic-project>apicup subsys set apimanagement deployment-profile=n1xc4.m16
+
+C:\apiconnect\my-apic-project>apicup subsys set apimanagement license-use=nonproduction
+
+C:\apiconnect\my-apic-project>apicup subsys set apimanagement search-domain=prontefflabs.com
+
+C:\apiconnect\my-apic-project>apicup subsys set apimanagement dns-servers=192.168.16.28
+
+C:\apiconnect\my-apic-project>apicup subsys set apimanagement platform-api=platform-apiapim.prontefflabs.com
+
+C:\apiconnect\my-apic-project>apicup subsys set apimanagement consumer-api=consumer-apiapim.prontefflabs.com
+
+C:\apiconnect\my-apic-project>apicup subsys set apimanagement cloud-admin-ui=cloud-admin-uiapim.prontefflabs.com
+
+C:\apiconnect\my-apic-project>apicup subsys set apimanagement api-manager-ui=api-manager-uiapim.prontefflabs.com
+
+for generating of key using puttygen and place that keys in my-apic-project
+apicup subsys set apimanagement ssh-keyfiles=C:\apiconnect\my-apic-project\pubcert.crt
+
+apicup subsys get apimanagement --validate
+
+to create a hashed password use openssl in windows or linux 
+
+apicup subsys set apimanagement default-password='$1$FY0NwHXx$eJfitO/uIDy6T645lt4IF1'
+
+C:\apiconnect\my-apic-project>apicup hosts create apimanagement mgmt.prontefflabs.com $1$FY0NwHXx$eJfitO/uIDy6T645lt4IF1
+
+C:\apiconnect\my-apic-project>apicup iface create apimanagement mgmt.prontefflabs.com eth0 192.168.19.32/255.255.252.0 192.168.16.1
+
+C:\apiconnect\my-apic-project>apicup hosts list apimanagement
+mgmt.prontefflabs.com
+
+download the mksisofs file and extract that into cdrtools file in localdisk c 
+
+set PATH=C:\cdrtools\Binary\Sample;%PATH%
+
+mkisofs -version
+
+apicup subsys install apimanagement --out apimanagementplan-out 
+
+
+-------------------------------------------------------------------------------
+Preparing the analytics subsystem for deployment
+
+C:\>cd apiconnect
+
+apicup subsys create apianalytics analytics
+
+apicup subsys set apianalytics deployment-profile=n1xc2.m16
+
+
+apicup subsys set apianalytics license-use=nonproduction
+
+apicup subsys set apianalytics analytics-ingestion=ingestion.prontefflabs.com
+
+apicup subsys set apianalytics search-domain=prontefflabs.com 
+
+apicup subsys set apianalytics dns-servers=192.168.16.28
+
+apicup subsys set apianalytics ssh-keyfiles=C:\apiconnect\my-apic-project\pubcert.crt
+
+apicup subsys set apianalytics default-password='$1$FY0NwHXx$eJfitO/uIDy6T645lt4IF1'
+
+apicup hosts create apianalytics analytics.prontefflabs.com $1$FY0NwHXx$eJfitO/uIDy6T645lt4IF1
+
+apicup iface create apianalytics analytics.prontefflabs.com eth0 192.168.19.33/22 192.168.16.1
+
+set PATH=C:\cdrtools\Binary\Sample;%PATH%
+
+apicup subsys install apianalytics --out apianalyticsplan-out
+
+-------------------------------------------------------------------
+Preparing the portal subsystem for deployment
+
+apicup subsys create apicdevport portal
+
+apicup subsys set apicdevport deployment-profile=n1xc4.m16
+
+apicup subsys set apicdevport license-use=nonproduction
+
+apicup subsys set apicdevport portal-admin=apicdp.prontefflabs.com
+
+apicup subsys set apicdevport portal-www=apidp.prontefflabs.com
+
+
+apicup subsys set apicdevport search-domain=prontefflabs.com
+
+apicup subsys set apicdevport dns-servers=192.168.16.28
+
+apicup subsys set apicdevport ssh-keyfiles=C:\apiconnect\my-apic-project\pubcert.crt
+
+apicup subsys set apicdevport default-password='$1$FY0NwHXx$eJfitO/uIDy6T645lt4IF1'
+
+apicup hosts create apicdevport apicd.prontefflabs.com $1$FY0NwHXx$eJfitO/uIDy6T645lt4IF1
+
+apicup iface create apicdevport apicd.prontefflabs.com eth0 192.168.19.34/22 192.168.16.1
+
+
+
+apicup subsys get apicdevport --validate
+
+apicup subsys install apicdevport --out apicdevportplan-out
+
